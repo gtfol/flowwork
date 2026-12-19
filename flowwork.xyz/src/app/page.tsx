@@ -6,16 +6,7 @@ import clsx from 'clsx';
 import posthog from 'posthog-js';
 import Image from 'next/image';
 
-import Airtable from 'airtable';
 import { ResponseStatus } from '@/types';
-import { useRouter } from 'next/navigation';
-
-// Airtable API
-Airtable.configure({
-  apiKey: process.env.NEXT_PUBLIC_AIRTABLE_API_KEY,
-});
-const base = Airtable.base(process.env.NEXT_PUBLIC_AIRTABLE_BASE_ID!);
-const masterTable = base(process.env.NEXT_PUBLIC_AIRTABLE_TABLE_NAME!);
 
 // PostHog API
 if (typeof window !== 'undefined') {
@@ -32,10 +23,6 @@ const captureClick = (name: string) => {
   posthog.capture(name, { action: 'clicked' });
 };
 
-const captureSignupMailingList = (email: string) => {
-  posthog.capture('mailing list', { email, action: 'signup' });
-};
-
 export default function Home() {
   const [email, setEmail] = useState('');
 
@@ -43,8 +30,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   const emailInputRef = useRef<HTMLInputElement>(null);
-
-  const router = useRouter();
 
   const validateEmail = (email: string) => {
     const validRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g;
@@ -61,58 +46,30 @@ export default function Home() {
     }
   };
 
-  const checkExists = async (email: string) => {
-    // email field id = fldw5UVSKhcgCWyWL
-    const records = await masterTable.select({ filterByFormula: `fldw5UVSKhcgCWyWL = "${email}"` }).firstPage();
-
-    if (records.length > 0) {
-      setStatus(ResponseStatus.AlreadyExists);
-      return true;
-    } else {
-      return false;
-    }
-  };
-
-  const insertEmail = async (email: string) => {
-    masterTable.create({ fldw5UVSKhcgCWyWL: email }, (err) => {
-      if (err) {
-        setStatus(ResponseStatus.AddFailed);
-        return;
-      }
-      setStatus(ResponseStatus.SuccessfullyAdded);
-      setEmail('');
-    });
-  };
-
   const addEmail = async (email: string) => {
-    if (status === ResponseStatus.Ready) {
-      setLoading(true);
-      const exists = await checkExists(email);
-      if (!exists) {
-        insertEmail(email).finally(() => {
-          captureSignupMailingList(email);
-          downloadApp();
-          setLoading(false);
-        });
-      } else {
-        setStatus(ResponseStatus.AlreadyExists);
-        setEmail('');
-        downloadApp();
-        setLoading(false);
-      }
-    } else {
-      emailInputRef.current?.focus();
+    if (status !== ResponseStatus.Ready) return emailInputRef.current?.focus();
+    setLoading(true);
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (!response.ok) throw Error('Waitlist signup failed');
+      const { added } = await response.json();
+      setStatus(added ? ResponseStatus.SuccessfullyAdded : ResponseStatus.AlreadyExists);
+      setEmail('');
+      captureClick('waitlist');
+    } catch {
+      setStatus(ResponseStatus.AddFailed);
+    } finally {
+      setLoading(false);
     }
   };
 
   const signup = async (e: any) => {
     e.preventDefault();
     addEmail(email);
-  };
-
-  const downloadApp = () => {
-    captureClick('download');
-    router.push('/download');
   };
 
   return (
@@ -132,16 +89,8 @@ export default function Home() {
           </h2>
           <div className='flex flex-row gap-x-3'>
             {status === ResponseStatus.SuccessfullyAdded || status === ResponseStatus.AlreadyExists ? (
-              <p className='flex h-[52px] items-center justify-center text-[#5a5a5a]'>
-                <span>Click&nbsp;</span>
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    downloadApp();
-                  }}
-                  className='text-electric-blue'
-                >{`here`}</button>
-                <span>&nbsp;to download on Mac (in public beta)</span>
+              <p className='flex h-[52px] items-center text-[#5a5a5a]'>
+                You&apos;re on the waitlist. We&apos;ll email you when Flow Work is ready.
               </p>
             ) : (
               <>
@@ -180,12 +129,15 @@ export default function Home() {
                       <Image className='animate-spin' width={24} height={24} src='spinner.svg' alt={'Loading...'} />
                     </div>
                   ) : (
-                    'Get Flow Work'
+                    'Join waitlist'
                   )}
                 </button>
               </>
             )}
           </div>
+          {status === ResponseStatus.AddFailed && (
+            <p className='text-red-500'>Something went wrong. Please try again.</p>
+          )}
         </div>
         <div id='demo' className='aspect-auto h-auto w-full sm:w-[40rem]'>
           <video

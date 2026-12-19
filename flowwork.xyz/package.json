@@ -11,8 +11,6 @@
     "format:fix": "prettier --write --ignore-path .gitignore ."
   },
   "dependencies": {
-    "airtable": "^0.12.2",
-    "axios": "^1.5.1",
     "clsx": "^2.0.0",
     "next": "latest",
     "posthog-js": "^1.82.1",
