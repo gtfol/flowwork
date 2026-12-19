@@ -1,0 +1,19 @@
+flowwork.xyz/wrangler.toml
+  s_5c132f9bdfce17::t_b298d78a97c8ac 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8acf5311c9ab7fcb01b9a21446ec3e9d41d2ce2c",
+  "prompts": {},
+  "sessions": {
+    "s_5c132f9bdfce17": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e75947fe-a8eb-4929-9768-e8a007258cb0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
