@@ -1,0 +1,19 @@
+flowwork.xyz/.env.production
+  s_65bc347bea42b3::t_8538ceeb84983b 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8e0d749cc23deff388ab6f97866ecf77933f151f",
+  "prompts": {},
+  "sessions": {
+    "s_65bc347bea42b3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de51034f-362c-43ca-ab50-8e7560c67c33",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
