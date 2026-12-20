@@ -2,7 +2,3 @@ name = "gtfol-flowwork"
 pages_build_output_dir = "out"
 compatibility_date = "2026-12-01"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "gtfol-flowwork-db"
-database_id = "250eee73-78bc-4a84-a7ac-cd734d3ec559"
