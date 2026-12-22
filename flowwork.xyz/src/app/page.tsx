@@ -2,11 +2,9 @@
 
 import posthog from 'posthog-js';
 
-// PostHog API
 if (typeof window !== 'undefined') {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://app.posthog.com',
-    // Enable debug mode in development
     loaded: (posthog) => {
       if (process.env.NODE_ENV === 'development') posthog.debug();
     },
@@ -33,9 +31,6 @@ export default function Home() {
             <br />
             find your flow, and get sh*t done.
           </h2>
-          <p className='text-lg text-[#5a5a5a]'>
-            Flow Work is no longer running, but the whole app is open source.
-          </p>
           <a
             href='https://github.com/gtfol/flowwork'
             target='_blank'
@@ -64,13 +59,13 @@ export default function Home() {
         <p className='font-medium text-metallic-gray'>
           © 2023{' '}
           <a
-            href='https://rev.school'
+            href='https://gtfol.dev'
             target='_blank'
             referrerPolicy='no-referrer'
             className='hover:underline'
-            onClick={() => captureClick('rev')}
+            onClick={() => captureClick('gtfol')}
           >
-            rev
+            gtfol
           </a>
         </p>
         <div className='flex flex-row gap-x-4'>
